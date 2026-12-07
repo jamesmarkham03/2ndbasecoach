@@ -53,6 +53,7 @@ Project-specific instructions. The global `CLAUDE.md` in `OS/` still applies.
 - [x] Layout redesign: **built Oct 31, 2026 and pushed (James confirmed it works; he wants to revisit the layout later) → `docs/plans/nav-and-teams.md`** (side menu, teams, full player delete, Quick Entry inside the player page). iPhone = quick notes and metrics at the field; iPad = everything else
 - [x] Phase 2: pitching library (59-item starter library + import from the old standalone pitching app), lesson plan templates (3 starter plans), lesson log with per-item comments and dated follow-up notes, autosave
 - [ ] Pro Days and indoor testing days: **built and pushed Nov 9, 2026; tested in demo mode only, not yet used on real data → `docs/plans/pro-day.md`**
+- [ ] Weigh-ins: **built Dec 7, 2026, not pushed yet; demo mode only → `docs/plans/weigh-ins.md`** (weigh-in days per team + individually added kids, weight chart per team and player)
 - [ ] Phase 2.5: running private lessons (James started them Oct 23, 2026). Build in this order:
   - [ ] Quick notes: one-tap note during a lesson, saved to the player as an open "to fix" item; a player's open items show before the next lesson and get checked off
   - [ ] Intake questionnaire: editable question list (starter set: background, goals, commitment, health/injury, training, learning style) and dated answers per player. Answers keep the question text, so editing a question never changes old answers. Later: workout, nutrition and tips sections
@@ -82,10 +83,11 @@ Project-specific instructions. The global `CLAUDE.md` in `OS/` still applies.
 - `/add-video <youtube-url>` skill (`.claude/skills/add-video/`): transcript → library items, preview, approve, insert. MCP SQL runs as admin, so it sets `coach_id` explicitly (looked up from `COACH_EMAIL`). Dedupes on the video ID in `source`. Hitting/defense items get no focus areas or tags until those focus areas exist.
 
 ## Layout
-- `src/views/`: screens. Navigation is the ☰ side menu (`SideMenu`, with the coach's name and Sign out at the bottom): Players (home), Teams, Pro Days, Lessons, Library.
+- `src/views/`: screens. Navigation is the ☰ side menu (`SideMenu`, with the coach's name and Sign out at the bottom): Players (home), Teams, Pro Days, Weigh-ins, Lessons, Library.
   - Players: PlayersView (grouped by regular team), PlayerDetail (incl. the Add measurement panel and the typed-name "Delete permanently" dialog), PlayerForm. Auth: LoginScreen.
   - Teams: TeamsView (list, create), TeamDetail (roster, add/remove player, rename, delete team).
   - Pro Days: TestingDaysView (list, new day), TestingDayDetail (tabs for check-in, sprints, each station, leaderboard, settings). Panels are in `src/components/testing/`; progression on the player page is `TestingProgress`.
+  - Weigh-ins: WeighInsView (days list + Progress tab), WeighInDayDetail (weight per kid, add kids from other teams, settings). Components in `src/components/weighins/`; `PlayerWeight` is the chart on the player page. Logic in `src/lib/weighIns.ts`, `useWeighInDay.ts`. Weights are in pounds.
   - Lessons tab: LessonsView (log), StartLesson, LessonEditor, plus PlansView / PlanEditor for plan templates.
   - Library tab: LibraryView (incl. starter-library load and old-app import), LibraryItemForm.
 - `src/components/`: reusable pieces (SideMenu; AddMeasurement: quick entry for one player; LineChart: hand-drawn SVG, no chart library; LibraryPicker; PasswordInput; TypeTag)

@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
 
-export type View = 'players' | 'teams' | 'prodays' | 'lessons' | 'library'
+export type View = 'players' | 'teams' | 'prodays' | 'weighins' | 'lessons' | 'library'
 
 const ITEMS: { key: View; label: string }[] = [
   { key: 'players', label: 'Players' },
   { key: 'teams', label: 'Teams' },
   { key: 'prodays', label: 'Pro Days' },
+  { key: 'weighins', label: 'Weigh-ins' },
   { key: 'lessons', label: 'Lessons' },
   { key: 'library', label: 'Library' },
 ]

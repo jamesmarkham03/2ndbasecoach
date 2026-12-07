@@ -215,6 +215,7 @@ export function buildDemoData(): DemoTables {
   })
 
   addTestingDays(db, random)
+  addWeighIns(db, random)
   return db
 }
 
@@ -293,3 +294,30 @@ function addTestingDays(db: DemoTables, random: () => number) {
 }
 
 const TEAM_LABELS: Record<string, string> = { '14U': '14U Blue', '16U': '16U Gold' }
+
+// Four offseason weigh-ins for the 14U and 16U teams. Most kids drift up a pound or two a month; a few don't show up each time.
+function addWeighIns(db: DemoTables, random: () => number) {
+  const DAYS = [
+    { key: 'oct', name: 'October weigh-in', ago: 56 },
+    { key: 'nov', name: 'November weigh-in', ago: 28 },
+    { key: 'dec', name: 'December weigh-in', ago: 7 },
+  ]
+  db.weigh_in_days = []
+  db.weigh_ins = []
+  DAYS.forEach((day, di) => {
+    const dayId = id('weighday', day.key)
+    db.weigh_in_days.push({
+      id: dayId, coach_id: DEMO_COACH_ID, name: day.name, held_on: daysAgo(day.ago),
+      team_ids: [id('team', '14U'), id('team', '16U')], created_at: stamp(daysAgo(day.ago)),
+    })
+    PLAYERS.forEach((p, pi) => {
+      if (di > 0 && random() < 0.1) return // missed this one
+      const start = (p.team === '16U' ? 158 : 128) + ((pi * 7) % 23)
+      const weight = start + di * (1.2 + (pi % 3) * 0.6) + random() * 1.5
+      db.weigh_ins.push({
+        id: id(`weigh-${day.key}`, pi), coach_id: DEMO_COACH_ID, day_id: dayId, player_id: id('player', pi),
+        weight_lb: Number(weight.toFixed(1)), team_name: TEAM_LABELS[p.team], created_at: stamp(daysAgo(day.ago)),
+      })
+    })
+  })
+}

@@ -27,6 +27,8 @@ const DEFAULTS: Record<string, Row> = {
   testing_days: { indoor: false, kind: 'pro_day', config: {} },
   testing_entries: { extra_stations: [], note: null, team_name: null },
   testing_results: { pitch_type: '' },
+  weigh_in_days: { team_ids: [] },
+  weigh_ins: { weight_lb: null, team_name: null },
 }
 
 function newRow(table: string, fields: Row): Row {
@@ -170,6 +172,10 @@ class DemoQuery implements PromiseLike<Result> {
         this.db.testing_entries = (this.db.testing_entries ?? []).filter((e) => !entryIds.has(e.id))
         this.db.testing_results = (this.db.testing_results ?? []).filter((r) => !entryIds.has(r.entry_id))
       }
+      if (this.table === 'weigh_in_days') {
+        const gone = new Set(out.map((d) => d.id))
+        this.db.weigh_ins = (this.db.weigh_ins ?? []).filter((w) => !gone.has(w.day_id))
+      }
       if (this.table === 'testing_entries') {
         const gone = new Set(out.map((e) => e.id))
         this.db.testing_results = (this.db.testing_results ?? []).filter((r) => !gone.has(r.entry_id))
@@ -217,6 +223,7 @@ export function createDemoClient() {
       const entryIds = new Set(db.testing_entries.filter((e) => e.player_id === args.p_id).map((e) => e.id))
       db.testing_results = db.testing_results.filter((r) => !entryIds.has(r.entry_id))
       db.testing_entries = db.testing_entries.filter((e) => !entryIds.has(e.id))
+      db.weigh_ins = (db.weigh_ins ?? []).filter((w) => w.player_id !== args.p_id)
       db.players = db.players.filter((p) => p.id !== args.p_id)
       return { data: null, error: null }
     },

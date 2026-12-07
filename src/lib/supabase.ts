@@ -33,3 +33,5 @@ export type LessonNote = Tables<'lesson_notes'>
 export type TestingDay = Tables<'testing_days'>
 export type TestingEntry = Tables<'testing_entries'>
 export type TestingResult = Tables<'testing_results'>
+export type WeighInDay = Tables<'weigh_in_days'>
+export type WeighIn = Tables<'weigh_ins'>

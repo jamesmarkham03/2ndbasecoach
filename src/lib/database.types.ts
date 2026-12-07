@@ -594,6 +594,63 @@ export type Database = {
           },
         ]
       }
+      weigh_in_days: {
+        Row: {
+          coach_id: string
+          created_at: string
+          held_on: string
+          id: string
+          name: string
+          team_ids: string[]
+        }
+        Insert: {
+          coach_id?: string
+          created_at?: string
+          held_on: string
+          id?: string
+          name: string
+          team_ids?: string[]
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          held_on?: string
+          id?: string
+          name?: string
+          team_ids?: string[]
+        }
+        Relationships: []
+      }
+      weigh_ins: {
+        Row: {
+          coach_id: string
+          created_at: string
+          day_id: string
+          id: string
+          player_id: string
+          team_name: string | null
+          weight_lb: number | null
+        }
+        Insert: {
+          coach_id?: string
+          created_at?: string
+          day_id: string
+          id?: string
+          player_id: string
+          team_name?: string | null
+          weight_lb?: number | null
+        }
+        Update: {
+          coach_id?: string
+          created_at?: string
+          day_id?: string
+          id?: string
+          player_id?: string
+          team_name?: string | null
+          weight_lb?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

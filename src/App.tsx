@@ -15,6 +15,8 @@ import { TeamDetail } from './views/TeamDetail'
 import { TeamsView } from './views/TeamsView'
 import { TestingDayDetail } from './views/TestingDayDetail'
 import { TestingDaysView } from './views/TestingDaysView'
+import { WeighInDayDetail } from './views/WeighInDayDetail'
+import { WeighInsView } from './views/WeighInsView'
 import './App.css'
 
 function App() {
@@ -142,6 +144,10 @@ function CoachApp({ email, firstName }: { email: string; firstName: string }) {
       {ready && view === 'prodays' && !openDayId && <TestingDaysView teams={teams.teams} onOpenDay={setOpenDayId} />}
       {ready && view === 'prodays' && openDayId && (
         <TestingDayDetail key={openDayId} dayId={openDayId} players={players} teams={teams.teams} onBack={() => setOpenDayId(null)} onPlayersChanged={reload} />
+      )}
+      {ready && view === 'weighins' && !openDayId && <WeighInsView players={players} teams={teams.teams} onOpenDay={setOpenDayId} />}
+      {ready && view === 'weighins' && openDayId && (
+        <WeighInDayDetail key={openDayId} dayId={openDayId} players={players} teams={teams.teams} onBack={() => setOpenDayId(null)} />
       )}
       {ready && view === 'lessons' && (
         <LessonsView players={players} teams={teams.teams} library={library.items} openLessonId={openLessonId} setOpenLessonId={setOpenLessonId} />

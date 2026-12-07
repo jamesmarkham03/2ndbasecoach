@@ -65,6 +65,18 @@ insert into rls_ids select 'team', id from teams;
 update players set team_id = (select id from teams where name = 'Test Team');
 insert into rls_results select 'A sees own teams (expect 1)', count(*)::text from teams;
 
+-- Weigh-ins (coach A): day -> weigh-in, weight must be 20-500
+insert into weigh_in_days (name, held_on) values ('Weigh Day', '2026-12-07');
+insert into weigh_ins (day_id, player_id, weight_lb) select d.id, p.id, 142.5 from weigh_in_days d, players p;
+insert into rls_results select 'A sees own weigh-ins (expect 1/1)',
+  concat_ws('/', (select count(*) from weigh_in_days), (select count(*) from weigh_ins));
+do $$ begin
+  update public.weigh_ins set weight_lb = 5;
+  insert into rls_results values ('A weight of 5 lb', 'ALLOWED - BAD');
+exception when check_violation then
+  insert into rls_results values ('A weight of 5 lb (expect blocked)', 'blocked');
+end $$;
+
 -- Testing days (coach A): day -> entry -> result, and grades must be whole numbers 20-80
 insert into testing_days (name, held_on) values ('Test Day', '2026-10-07');
 insert into testing_entries (day_id, player_id, number, position) select d.id, p.id, 100, 'P' from testing_days d, players p;
@@ -129,6 +141,11 @@ do $$ begin
 exception when insufficient_privilege then
   insert into rls_results values ('B puts own player on A team (expect blocked)', 'blocked');
 end $$;
+
+-- Weigh-ins (coach B): can't see A's
+insert into rls_results select 'B sees A weigh-ins (expect 0/0)',
+  concat_ws('/', (select count(*) from weigh_in_days), (select count(*) from weigh_ins));
+with d as (delete from weigh_ins returning 1) insert into rls_results select 'B delete A weigh-ins (expect 0 rows)', count(*)::text from d;
 
 -- Testing days (coach B): can't see or edit A's, and can't attach rows to A's day, entry or player
 insert into rls_results select 'B sees A testing chain (expect 0/0/0)',
@@ -230,6 +247,8 @@ insert into rls_results select 'A delete_player erases player + history (expect 
                  (select count(*) from library_items) - 1, (select count(*) from lesson_plans) - 1);
 insert into rls_results select 'A delete_player erases testing rows, day stays (expect 0/0/1)',
   concat_ws('/', (select count(*) from testing_entries), (select count(*) from testing_results), (select count(*) from testing_days));
+insert into rls_results select 'A delete_player erases weigh-ins, day stays (expect 0/1)',
+  concat_ws('/', (select count(*) from weigh_ins), (select count(*) from weigh_in_days));
 reset role;
 
 select * from rls_results;

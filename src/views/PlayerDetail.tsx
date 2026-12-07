@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AddMeasurement } from '../components/AddMeasurement'
 import { LineChart } from '../components/LineChart'
+import { PlayerWeight } from '../components/weighins/PlayerWeight'
 import { TestingProgress } from '../components/testing/TestingProgress'
 import { countLabel, formatDate, formatValue, playerName } from '../lib/format'
 import { sortChronologically, summarize } from '../lib/stats'
@@ -182,6 +183,7 @@ export function PlayerDetail({ player, teams, metrics, onBack, onChanged, onOpen
       )}
 
       <TestingProgress playerId={player.id} />
+      <PlayerWeight playerId={player.id} />
 
       {lessons.length > 0 && (
         <section className="card">
